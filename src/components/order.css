@@ -1,0 +1,60 @@
+#prices .filters { position:relative; inset:auto; z-index:auto }
+.price-heading .show-prices { margin-right:auto; text-decoration:underline; text-underline-offset:4px }
+.show-prices[aria-pressed=true] { color:var(--accent-secondary); text-decoration-style:double }
+.site:has(.receipt) footer { padding-bottom:80px }
+.price dl > div { align-items:center; padding-block:9px }
+.price dd { display:flex; align-items:center; gap:12px }
+.add-order, .receipt li button {
+  display:grid; place-items:center; width:40px; height:40px;
+  border-radius:50%; color:var(--accent-primary);
+}
+.add-order { border:1px solid var(--border-subtle); background:var(--bg-primary) }
+.add-order:hover,.receipt li button:hover { background:#f2e6de }
+.add-order[aria-pressed=true] { background:var(--accent-secondary); color:white; border-color:transparent }
+.receipt {
+  position:fixed; left:max(22px,calc(50vw - 620px)); bottom:22px; z-index:8;
+  display:flex; flex-direction:column; width:min(435px,calc(100% - 44px));
+  max-height:min(63dvh,calc(100dvh - var(--top) - 48px));
+  background:#fffdfa; border:1px solid var(--border-subtle); border-radius:18px;
+  box-shadow:0 8px 38px #39251624,0 2px 6px #39251612;
+  font-size:14px; transition:opacity .2s ease, transform .2s ease;
+}
+@starting-style { .receipt { opacity:0; transform:translateY(20px) } }
+.receipt-heading {
+  display:flex; flex-shrink:0; align-items:center; gap:10px; padding:15px 19px;
+  text-align:left; color:var(--accent-secondary); font-weight:700; line-height:1.35; min-height:52px;
+}
+.receipt-heading span { flex:1 }
+.receipt-heading strong,.receipt-total strong { white-space:nowrap; color:var(--accent-primary) }
+.receipt-body { overflow:auto; padding:0 20px 6px; border-top:1px dashed #c8beb0 }
+.receipt-body li { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px dashed var(--border-subtle); line-height:1.4 }
+.receipt-body li span { flex:1 }
+.receipt-body li b { white-space:nowrap; font-size:13px }
+.receipt-body small { display:block; font-size:11px; color:var(--text-secondary); margin-bottom:3px }
+.receipt li button { width:34px; flex-shrink:0; margin-right:-7px }
+.rush,.receipt-total { display:flex; align-items:center; gap:10px; font-weight:600 }
+.rush { cursor:pointer; padding-block:12px; border-bottom:1px dashed #c8beb0 }
+.rush input { appearance:none; width:39px; height:23px; flex-shrink:0; border-radius:20px; padding:3px; background:#998f82; cursor:pointer }
+.rush input:checked { background:var(--accent-secondary) }
+.rush input::before { content:''; display:block; background:white; width:17px; height:17px; border-radius:50%; transition:transform .2s ease }
+.rush input:checked::before { transform:translateX(16px) }
+.receipt-total { justify-content:space-between; padding-top:10px }
+.receipt-total strong { font-size:21px }
+.receipt-body p,.receipt-feedback { font-size:13px; line-height:1.45; margin:7px 0 12px }
+.receipt-body .btn { width:100%; text-wrap:balance; padding:10px 18px; font-size:14px }
+.receipt .link { margin:auto; font-size:13px; color:var(--text-secondary) }
+.receipt-feedback a { display:block; text-decoration:underline; color:var(--accent-primary) }
+.receipt textarea { width:100%; min-height:110px; padding:8px; border:1px solid var(--border-subtle) }
+@media(max-width:767px) {
+  .price-heading { flex-flow:row wrap; align-items:center; gap:12px 6px; margin-bottom:18px }
+  .price-heading .show-prices { margin:0 0 0 auto; font-size:13px }
+  .price-heading .search { flex-basis:100% }
+  .receipt { bottom:calc(76px + env(safe-area-inset-bottom)); left:3%; width:94%; max-height:min(47dvh,calc(100dvh - 160px)); font-size:13px }
+  .receipt-body { padding-inline:14px }
+  .receipt-heading { padding:12px 14px; gap:7px }
+  .price dd { gap:8px }
+  .price dl > div { column-gap:6px }
+  .price dt { flex-basis:126px }
+}
+@media(max-width:365px) { .price dt { flex-basis:100% } }
+@media(prefers-reduced-motion:reduce) { .receipt,.rush input::before { transition:none } }

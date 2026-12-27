@@ -1,0 +1,46 @@
+name: Публикация ателье
+
+on:
+  push:
+    branches: [main]
+    # При пакетной загрузке дожидаемся коммита с новым каталогом.
+    paths-ignore:
+      - 'public/images/work-*-*.jpg'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          ATELIER_MASTER_PASSWORD: ${{ secrets.ATELIER_MASTER_PASSWORD }}
+          ATELIER_GITHUB_TOKEN: ${{ secrets.ATELIER_GITHUB_TOKEN }}
+          ATELIER_GITHUB_OWNER: ${{ github.repository_owner }}
+          ATELIER_GITHUB_REPO: ${{ github.event.repository.name }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./dist
+      - name: Опубликовать сайт
+        id: deployment
+        uses: actions/deploy-pages@v4

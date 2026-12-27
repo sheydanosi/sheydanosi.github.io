@@ -1,0 +1,36 @@
+import { useState } from 'react'
+import { Copy, Clock, MapPin, ArrowUpRight } from 'lucide-react'
+import { ATELIER_CONTACTS as c } from '../data/atelierData'
+import { VK } from './Common'
+
+export function Contacts() {
+  const [message, setMessage] = useState('')
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(c.phoneRaw)
+      setMessage('Номер скопирован')
+    } catch {
+      setMessage('Скопируйте номер вручную ' + c.phoneRaw)
+    }
+    setTimeout(() => setMessage(''), 3200)
+  }
+  return <section className="wrap block-space" id="contacts">
+    <h2>Контакты</h2>
+    <div className="contacts">
+      <div>
+        <h3>Мастер {c.masterName}</h3>
+        <div className="phone-row"><a href={'tel:' + c.phoneRaw}>{c.phoneDisplay}</a>
+          <button className="circle" aria-label="Скопировать номер" title="Скопировать номер" onClick={copy}><Copy size={18}/></button>
+          {message && <span className="toast" role="status">{message}</span>}
+        </div>
+        <VK label={c.vkGroupName}/>
+      </div>
+      <div><MapPin/><h3>Адрес ателье</h3><p>{c.fullAddress}</p>
+        <a href={c.yandexMapsUrl} className="link" target="_blank" rel="noreferrer">Открыть на Яндекс.Картах <ArrowUpRight size={17}/></a>
+      </div>
+      <div><Clock/><h3>График работы</h3>
+        {c.schedule.split(', ').map(row => <p key={row}>{row}</p>)}
+      </div>
+    </div>
+  </section>
+}
