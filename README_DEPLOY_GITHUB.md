@@ -1,5 +1,10 @@
 # «Шей да носи» • запуск и публикация
 
+Рабочий адрес сайта — https://sheydanosi.github.io/.
+Репозиторий — https://github.com/sheydanosi/sheydanosi.github.io, ветка main.
+Организация sheydanosi управляется из личного аккаунта владельца.
+В инструкциях ниже заменяйте примеры USERNAME/shey-da-nosi на sheydanosi/sheydanosi.github.io.
+
 Проект на React, TypeScript и Vite. В корне проекта находятся `package.json`, `public`, `src` и `.github`. Публичная часть загружает каталог по относительному адресу `./data/gallery.json`. Админка подключается отдельно. Сервер приложения и база данных не требуются.
 
 ## 1. Локальная проверка

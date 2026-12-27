@@ -5,8 +5,8 @@ import type { AtelierConfig, PriceCategory, ServiceItem } from '../types/atelier
 // Для публичного репозитория вводите настоящие значения через .env.local или Actions.
 export const ADMIN_CONFIG = {
   "masterPassword": "tanya2026",
-  "githubOwner": "",
-  "githubRepo": "shey-da-nosi",
+  "githubOwner": "sheydanosi",
+  "githubRepo": "sheydanosi.github.io",
   "githubBranch": "main",
   "githubToken": ""
 }
