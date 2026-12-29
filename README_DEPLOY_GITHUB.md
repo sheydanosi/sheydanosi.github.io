@@ -48,18 +48,18 @@ git push -u origin main
 
 Справка по [развёртыванию Vite на Pages](https://vite.dev/guide/static-deploy.html#github-pages).
 
-## 3. Ключ для галереи
+## 3. Резервный доступ для администратора
 
 1. Войдите в аккаунт с доступом к репозиторию. Откройте **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token** или [страницу создания ключа](https://github.com/settings/personal-access-tokens/new).
 2. Укажите имя, например `Atelier gallery`, ограниченный срок действия и владельца репозитория в **Resource owner**.
 3. В разделе **Repository access** выберите **Only select repositories** и отметьте только **sheydanosi.github.io**.
 4. В **Repository permissions** добавьте **Contents → Read and write**. Автоматическое **Metadata → Read-only** оставьте. Права на Actions, Workflows и администрирование не нужны.
 5. Нажмите **Generate token** и сразу сохраните ключ в менеджере паролей. Для организации может понадобиться одобрение. См. [инструкцию GitHub по токенам](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
-6. На личном устройстве откройте [мастерскую](https://sheydanosi.github.io/?admin=1). После входа раскройте **Настройка доступа (GitHub Token)**, вставьте токен и нажмите **Сохранить токен**. Панель прочитает каталог. Право записи проверится при первой публикации.
+6. На личном устройстве откройте [мастерскую](https://sheydanosi.github.io/?admin=1). После входа раскройте **Расширенные настройки**, вставьте токен и нажмите **Сохранить токен**. Панель прочитает каталог. Право записи проверится при первой публикации.
 
 ### Как устроен вход
 
-В `src/data/atelierData.ts` заданы ADMIN_CONFIG и проверочный блок PASSWORD_CHECK. Для смены пароля можно задать ATELIER_MASTER_PASSWORD в секретах Actions и запустить новую сборку. Оставьте githubToken и ATELIER_GITHUB_TOKEN пустыми. Никогда не коммитьте секреты. При изменении пароля потребуется заново ввести токен.
+В `src/data/atelierData.ts` заданы ADMIN_CONFIG и проверочный блок PASSWORD_CHECK. Для смены пароля можно задать ATELIER_MASTER_PASSWORD в секретах Actions и запустить новую сборку. Сборка сайта не принимает токены GitHub. Никогда не коммитьте секреты. При изменении пароля потребуется заново ввести токен.
 
 Вход на статическом сайте проверяется на устройстве. Запись в репозиторий разрешает GitHub по токену. Токен шифруется в браузере через Web Crypto (PBKDF2 и AES-GCM) и сохраняется в localStorage. При запоминании входа туда же записывается отметка, а в IndexedDB сохраняется неизвлекаемый ключ. Используйте доверенное устройство. Любой с доступом к этому профилю браузера или скриптам на том же домене может воспользоваться запомненным входом. Кнопка «Выйти» убирает сохранённые данные доступа. При потере устройства отзовите токен на GitHub.
 

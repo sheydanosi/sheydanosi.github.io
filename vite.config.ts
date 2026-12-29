@@ -15,23 +15,19 @@ function adminConfig(mode: string): Plugin {
       if (!block) throw new Error('Проверьте формат ADMIN_CONFIG в atelierData.ts')
       const config: Record<string,string> = JSON.parse(block[1])
       const password = env.ATELIER_MASTER_PASSWORD || config.masterPassword
-      const token = (env.ATELIER_GITHUB_TOKEN || config.githubToken).trim()
       const owner = env.ATELIER_GITHUB_OWNER || config.githubOwner
-      if (!password && !token) return
-      if (token && (!owner || !password.trim())) {
-        throw new Error('Для публикации укажите владельца GitHub и замените пример пароля на уникальный пароль.')
-      }
+      if (config.githubToken || env.ATELIER_GITHUB_TOKEN) throw new Error('Не включайте токен GitHub в сборку сайта.')
+      if (!password) return
       const salt = crypto.getRandomValues(new Uint8Array(16))
       const iv = crypto.getRandomValues(new Uint8Array(12))
       const key = await galleryKey(await passwordKey(password), salt)
-      const encrypted = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(token))
+      const encrypted = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new Uint8Array())
       const envelope = btoa(String.fromCharCode(...salt, ...iv, ...new Uint8Array(encrypted)))
       const client = {
-        masterPassword: token ? '' : envelope,
+        masterPassword: envelope,
         githubOwner: owner,
         githubRepo: env.ATELIER_GITHUB_REPO || config.githubRepo,
         githubBranch: env.ATELIER_GITHUB_BRANCH || config.githubBranch || 'main',
-        githubToken: token ? envelope : '',
       }
       return {code:code.replace(block[0], () => 'export const ADMIN_CONFIG = ' + JSON.stringify(client)), map:null}
     },

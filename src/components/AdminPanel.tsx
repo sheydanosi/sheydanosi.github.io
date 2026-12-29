@@ -86,7 +86,7 @@ export default function AdminPanel({close}: {close: (gallery?: boolean) => void}
     try {
       if (!crypto.subtle) throw new Error('Для входа откройте сайт по HTTPS или на localhost.')
       const key = previous || await passwordKey(password)
-      const preset = await unlock(key, ADMIN_CONFIG.githubToken || ADMIN_CONFIG.masterPassword || PASSWORD_CHECK)
+      await unlock(key, ADMIN_CONFIG.masterPassword || PASSWORD_CHECK)
       keyRef.current = key
       setPassword('')
       const credentials = {
@@ -102,10 +102,10 @@ export default function AdminPanel({close}: {close: (gallery?: boolean) => void}
       }
       const stored = localData(TOKEN_KEY)
       try {
-        if (stored || preset) {
-          const token = stored ? await unlock(key, stored).catch(() => {
+        if (stored) {
+          const token = await unlock(key, stored).catch(() => {
             throw new Error('Не удалось прочитать сохранённый токен. Введите его заново.')
-          }) : preset
+          })
           const catalog = await loadCatalog({...credentials, token})
           credentials.token = token
           setItems(catalog.items)
@@ -258,8 +258,8 @@ export default function AdminPanel({close}: {close: (gallery?: boolean) => void}
       </div> : <fieldset disabled={busy}>
         <p className="mode">{connectionError ? 'Галерея недоступна. Проверьте подключение и токен.' :
           online ? 'Публикация на сайте' : 'Локальный режим • Снимки видны только в этом браузере'}</p>
-        <details className="access" ref={settings} open={connectionError || undefined}>
-          <summary>Настройка доступа (GitHub Token)</summary>
+        <details className="access" ref={settings}>
+          <summary>Расширенные настройки</summary>
           <form className="fields" onSubmit={connect}>
             <p>Для публикации нужен токен с правом записи Contents в {ADMIN_CONFIG.githubRepo}. Сохраняйте его только на личном устройстве. «Выйти» удалит токен и сохранённый вход.</p>
             <label>GitHub Token<input type="password" autoComplete="off" required value={tokenInput}

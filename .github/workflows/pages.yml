@@ -35,7 +35,6 @@ jobs:
       - run: npm run build
         env:
           ATELIER_MASTER_PASSWORD: ${{ secrets.ATELIER_MASTER_PASSWORD }}
-          ATELIER_GITHUB_TOKEN: ${{ secrets.ATELIER_GITHUB_TOKEN }}
           ATELIER_GITHUB_OWNER: ${{ github.repository_owner }}
           ATELIER_GITHUB_REPO: ${{ github.event.repository.name }}
       - uses: actions/configure-pages@v5

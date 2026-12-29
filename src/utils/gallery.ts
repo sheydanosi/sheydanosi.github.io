@@ -1,5 +1,4 @@
 import type { PhotoItem } from '../types/atelier'
-import { ADMIN_CONFIG } from '../data/atelierData'
 
 export const DEMO_KEY = 'shey:gallery:' + location.pathname
 export const AUTH_KEY = 'shey:account:' + location.pathname
@@ -24,7 +23,7 @@ export function localData(key: string) {
 }
 
 export async function readGallery(useDemo = true) {
-  const demo = useDemo && !ADMIN_CONFIG.githubToken && !localData(TOKEN_KEY) && localData(DEMO_KEY)
+  const demo = useDemo && !localData(TOKEN_KEY) && localData(DEMO_KEY)
   if (demo) return { items: validateGallery(demo), demo: true }
   const result = await fetch(`./data/gallery.json?t=${Date.now()}`, { cache: 'no-store' })
   if (!result.ok) throw new Error('Не удалось открыть галерею. Проверьте подключение и повторите попытку.')

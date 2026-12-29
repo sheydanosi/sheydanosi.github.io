@@ -7,8 +7,7 @@ export const ADMIN_CONFIG = {
   "masterPassword": "",
   "githubOwner": "sheydanosi",
   "githubRepo": "sheydanosi.github.io",
-  "githubBranch": "main",
-  "githubToken": ""
+  "githubBranch": "main"
 }
 
 // Контакты и график работы ателье
