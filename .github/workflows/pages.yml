@@ -6,6 +6,7 @@ on:
     # При пакетной загрузке дожидаемся коммита с новым каталогом.
     paths-ignore:
       - 'public/images/work-*-*.jpg'
+      - 'public/images/gallery/*.jpg'
       - '**.md'
   workflow_dispatch:
 

@@ -25,10 +25,20 @@ export default function App() {
     return () => window.removeEventListener('hashchange', change)
   }, [])
   useEffect(() => {
-    if (admin) window.scrollTo(0, 0)
-    else if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
-  }, [admin])
-  if (admin) return <Suspense fallback={<p className="wrap block-space">Открываем мастерскую…</p>}><AdminPanel/></Suspense>
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  }, [])
+  function closeAdmin(gallery = false) {
+    const url = new URL(location.href)
+    url.searchParams.delete('admin')
+    if (url.hash === '#admin') url.hash = ''
+    if (gallery) url.hash = 'gallery'
+    history.replaceState(null, '', url)
+    setAdmin(false)
+    if (gallery) {
+      setFilter('')
+      requestAnimationFrame(() => document.getElementById('gallery')?.scrollIntoView())
+    }
+  }
   return <div className="site">
     <Header/>
     <main>
@@ -42,7 +52,8 @@ export default function App() {
       <Advantages/>
       <Contacts/>
     </main>
-    <Footer/>
+    <Footer open={() => setAdmin(true)}/>
+    {admin && <Suspense fallback={null}><AdminPanel close={closeAdmin}/></Suspense>}
     <MobileStickyBar/>
   </div>
 }

@@ -1,10 +1,10 @@
 import { Scissors, Heart, Sparkles, Layers, Feather, Moon, Ruler, Spool, HandHeart } from 'lucide-react'
 import type { AtelierConfig, PriceCategory, ServiceItem } from '../types/atelier'
 
-// Сохраняйте формат JSON. При сборке Vite заменяет секреты зашифрованными данными.
-// Для публичного репозитория вводите настоящие значения через .env.local или Actions.
+// Сохраняйте формат JSON. В открытом репозитории хранится только проверочный блок.
+export const PASSWORD_CHECK = 'mVJ7aZ9REdGe+fPedq8QRIPTPraQLnMji8qfehIeeEd/GRS6Rf2RuHtiyDc='
 export const ADMIN_CONFIG = {
-  "masterPassword": "tanya2026",
+  "masterPassword": "",
   "githubOwner": "sheydanosi",
   "githubRepo": "sheydanosi.github.io",
   "githubBranch": "main",
@@ -17,14 +17,16 @@ export const ATELIER_CONTACTS: AtelierConfig = {
   "tagline": "Ателье индивидуального пошива и ремонта одежды",
   "masterName": "Татьяна",
   "city": "г. Волжский, Волгоградская обл.",
-  "address": "Пр. Ленина 148 А",
-  "fullAddress": "г. Волжский, Волгоградская обл., Пр. Ленина 148 А",
-  "yandexMapsUrl": "https://yandex.ru/maps/?text=%D0%B3.%20%D0%92%D0%BE%D0%BB%D0%B6%D1%81%D0%BA%D0%B8%D0%B9%2C%20%D0%9F%D1%80.%20%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0%20148%20%D0%90",
+  "address": "Проспект Ленина, 148а, 1 этаж",
+  "fullAddress": "г. Волжский, Проспект Ленина, 148а, 1 этаж",
+  "entrance": "Вход с другой стороны здания (не с обратной стороны, которая показана на фото Яндекс Карт) — ориентируйтесь на вывеску ателье",
+  "gisUrl": "https://2gis.ru/volgograd/geo/70000001116332511",
+  "yandexMapsUrl": "https://yandex.ru/maps/?text=" + encodeURIComponent("Волжский, проспект Ленина, 148А"),
   "phoneDisplay": "+7 (927) 540-15-49",
   "phoneRaw": "+79275401549",
   "vkUrl": "https://vk.ru/sheydanosivoljskiy",
   "vkGroupName": "Группа ВКонтакте «Шей да носи»",
-  "schedule": "Пн–Пт: 10:00 – 19:00, Сб: 11:00 – 17:00, Вс: выходной"
+  "schedule": "Пн–Пт: 9:00 – 18:00, Сб: 10:00 – 13:00 (по предварительной записи), Вс: выходной"
 }
 
 // Пояснения перед прайс-листом

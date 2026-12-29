@@ -25,8 +25,12 @@ export function Contacts() {
         </div>
         <VK label={c.vkGroupName}/>
       </div>
-      <div><MapPin/><h3>Адрес ателье</h3><p>{c.fullAddress}</p>
-        <a href={c.yandexMapsUrl} className="link" target="_blank" rel="noreferrer">Открыть на Яндекс.Картах <ArrowUpRight size={17}/></a>
+      <div><MapPin/><h3>Адрес ателье</h3><p>{c.fullAddress.replace('1 этаж', '1\u00a0этаж')}</p>
+        <p className="entrance">{c.entrance}</p>
+        <div className="map-actions">
+          <a href={c.gisUrl} className="btn outline-btn" target="_blank" rel="noreferrer">Открыть в 2ГИС <ArrowUpRight size={16}/></a>
+          <a href={c.yandexMapsUrl} className="btn outline-btn" target="_blank" rel="noreferrer">Яндекс Карты <ArrowUpRight size={16}/></a>
+        </div>
       </div>
       <div><Clock/><h3>График работы</h3>
         {c.schedule.split(', ').map(row => <p key={row}>{row}</p>)}

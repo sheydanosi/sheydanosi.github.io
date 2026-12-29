@@ -17,7 +17,8 @@ function adminConfig(mode: string): Plugin {
       const password = env.ATELIER_MASTER_PASSWORD || config.masterPassword
       const token = (env.ATELIER_GITHUB_TOKEN || config.githubToken).trim()
       const owner = env.ATELIER_GITHUB_OWNER || config.githubOwner
-      if (!password || (token && (!owner || !password.trim() || password === 'tanya2026'))) {
+      if (!password && !token) return
+      if (token && (!owner || !password.trim())) {
         throw new Error('Для публикации укажите владельца GitHub и замените пример пароля на уникальный пароль.')
       }
       const salt = crypto.getRandomValues(new Uint8Array(16))

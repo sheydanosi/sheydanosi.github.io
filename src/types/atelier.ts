@@ -34,6 +34,8 @@ export interface AtelierConfig {
   city: string
   address: string
   fullAddress: string
+  entrance: string
+  gisUrl: string
   yandexMapsUrl: string
   phoneDisplay: string
   phoneRaw: string

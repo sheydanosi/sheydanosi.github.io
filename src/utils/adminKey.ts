@@ -23,6 +23,15 @@ export async function unlock(key: CryptoKey, envelope: string) {
   }
 }
 
+// В localStorage записываем только зашифрованный токен этого устройства.
+export async function sealToken(key: CryptoKey, token: string) {
+  const salt = crypto.getRandomValues(new Uint8Array(16))
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const aes = await galleryKey(key, salt)
+  const bytes = await crypto.subtle.encrypt({name:'AES-GCM', iv}, aes, new TextEncoder().encode(token))
+  return btoa(String.fromCharCode(...salt, ...iv, ...new Uint8Array(bytes)))
+}
+
 // Браузер сохраняет неизвлекаемый ключ только с согласия мастера.
 export function savedKey(action: 'read' | 'save' | 'forget', key?: CryptoKey) {
   return new Promise<CryptoKey | undefined>((resolve, reject) => {

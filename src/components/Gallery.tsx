@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Expand, X } from 'lucide-react'
 import { PHOTO_CATEGORIES, SHOW, SHOW_CATEGORY } from '../data/atelierData'
-import { readGallery, DEMO_KEY } from '../utils/gallery'
+import { readGallery, DEMO_KEY, GALLERY_UPDATED, TOKEN_KEY } from '../utils/gallery'
 import type { PhotoItem } from '../types/atelier'
 import { Photo } from './Common'
 
@@ -33,17 +33,29 @@ export function Gallery({ filter, select }: {filter: string, select: (value: str
   const [catalog, setCatalog] = useState<{items: PhotoItem[], demo: boolean}>()
   const [error, setError] = useState(false)
   const [opened, setOpened] = useState<number>()
+  const version = useRef(0)
   function load() {
+    const request = ++version.current
     setError(false)
-    readGallery().then(setCatalog).catch(() => setError(true))
+    readGallery().then(data => {
+      if (request === version.current) setCatalog(data)
+    }).catch(() => { if (request === version.current) setError(true) })
   }
   useEffect(() => {
     load()
-    function refresh(e: StorageEvent) { if (e.key === DEMO_KEY) { setOpened(undefined); load() } }
+    function updated(event: Event) {
+      version.current++
+      setOpened(undefined)
+      setError(false)
+      setCatalog((event as CustomEvent).detail)
+    }
+    window.addEventListener(GALLERY_UPDATED, updated)
+    function refresh(e: StorageEvent) { if (e.key === DEMO_KEY || e.key === TOKEN_KEY) { setOpened(undefined); load() } }
     window.addEventListener('storage', refresh)
     function restore(e: PageTransitionEvent) { if (e.persisted) load() }
     window.addEventListener('pageshow', restore)
     return () => {
+      window.removeEventListener(GALLERY_UPDATED, updated)
       window.removeEventListener('storage', refresh)
       window.removeEventListener('pageshow', restore)
     }

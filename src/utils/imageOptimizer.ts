@@ -5,7 +5,7 @@ export async function optimizeImage(file: File): Promise<string> {
   try {
     image.src = url
     await image.decode()
-    const ratio = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight))
+    const ratio = Math.min(1, 1200 / image.naturalWidth, 1800 / image.naturalHeight)
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio))
     canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio))

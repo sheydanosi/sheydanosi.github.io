@@ -43,7 +43,7 @@ export async function loadCatalog(account: Account): Promise<Catalog> {
 }
 
 export async function uploadPhoto(account: Account, src: string, jpeg: string) {
-  if (!/^images\/work-\d+-\d+\.jpg$/.test(src)) throw new Error('Некорректное имя фотографии.')
+  if (!/^images\/gallery\/work-\d+-\d+\.jpg$/.test(src)) throw new Error('Некорректное имя фотографии.')
   await contents(account, 'public/' + src, { message: 'Фото ателье ' + src, content: jpeg.split(',')[1] })
 }
 
