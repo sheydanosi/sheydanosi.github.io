@@ -1,9 +1,30 @@
 import type { PhotoItem } from '../types/atelier'
-import { validateGallery } from './gallery'
+import { SERVER, validateGallery } from './gallery'
 
-export type Account = { owner: string, repo: string, branch: string, token: string }
+export type Account = { owner: string, repo: string, branch: string, token: string, access?: string }
 export type Catalog = { items: PhotoItem[], sha: string }
 const catalogPath = 'public/data/gallery.json'
+
+async function serverRequest(access: string, action: 'catalog' | 'publish', body: object) {
+  if (!['https://sheydanosi-upload.pages.dev', 'https://sheydanosi-gallery.vovkastepovoj.workers.dev'].includes(SERVER)) {
+    throw new Error('Проверьте адрес сервера публикации.')
+  }
+  const result = await fetch(SERVER + '/' + action, {
+    method:'POST', redirect:'error', credentials:'omit', cache:'no-store',
+    headers:{Authorization:'Bearer ' + access, 'Content-Type':'application/json'},
+    body:JSON.stringify(body),
+    signal:AbortSignal.timeout(90000),
+  })
+  const data = await result.json().catch(() => null)
+  if (!result.ok || !data?.sha) throw new Error(data?.error || 'Сервер публикации не ответил. Попробуйте ещё раз.')
+  return data
+}
+
+export async function publishGallery(access: string, items: PhotoItem[], sha: string, jpeg: Record<string,string>) {
+  const images = Object.entries(jpeg).map(([id,data]) => ({id, content:data.split(',')[1]}))
+  const result = await serverRequest(access,'publish',{items,sha,images})
+  return result.sha as string
+}
 
 async function contents(account: Account, path: string, data?: object) {
   const { owner, repo, token, branch } = account
@@ -36,6 +57,10 @@ async function contents(account: Account, path: string, data?: object) {
 }
 
 export async function loadCatalog(account: Account): Promise<Catalog> {
+  if (account.access) {
+    const data = await serverRequest(account.access,'catalog',{})
+    return {sha:data.sha,items:validateGallery(data.items)}
+  }
   const file = await contents(account, catalogPath)
   if (!file.sha || !file.content) throw new Error('Не удалось прочитать gallery.json. Проверьте размер и формат файла.')
   const bytes = Uint8Array.from(atob(file.content), c => c.charCodeAt(0))

@@ -4,9 +4,9 @@ import { Photo } from './Common'
 import { ADMIN_CONFIG, PHOTO_CATEGORIES, PASSWORD_CHECK, SHOW_CATEGORY } from '../data/atelierData'
 import type { PhotoItem } from '../types/atelier'
 import { optimizeImage } from '../utils/imageOptimizer'
-import { loadCatalog, uploadPhoto, saveCatalog, type Account } from '../utils/githubSync'
-import { AUTH_KEY, DEMO_KEY, TOKEN_KEY, GALLERY_UPDATED, localData, readGallery } from '../utils/gallery'
-import { passwordKey, savedKey, unlock, sealToken } from '../utils/adminKey'
+import { loadCatalog, uploadPhoto, saveCatalog, publishGallery, type Account } from '../utils/githubSync'
+import { AUTH_KEY, DEMO_KEY, TOKEN_KEY, GALLERY_UPDATED, localData, readGallery, SERVER } from '../utils/gallery'
+import { passwordKey, savedKey, unlock, sealToken, galleryAccess } from '../utils/adminKey'
 
 type Draft = PhotoItem & { file: File }
 type State = {error?: boolean, message: string}
@@ -55,7 +55,7 @@ export default function AdminPanel({close}: {close: (gallery?: boolean) => void}
 
   const [tokenInput, setTokenInput] = useState('')
   const [connectionError, setConnectionError] = useState(false)
-  const online = Boolean(account?.token)
+  const online = Boolean(account?.access || account?.token)
   const keyRef = useRef<CryptoKey | undefined>(undefined)
   const modal = useRef<HTMLDialogElement>(null)
   const settings = useRef<HTMLDetailsElement>(null)
@@ -89,7 +89,7 @@ export default function AdminPanel({close}: {close: (gallery?: boolean) => void}
       await unlock(key, ADMIN_CONFIG.masterPassword || PASSWORD_CHECK)
       keyRef.current = key
       setPassword('')
-      const credentials = {
+      const credentials: Account = {
         owner:ADMIN_CONFIG.githubOwner, repo:ADMIN_CONFIG.githubRepo,
         branch:ADMIN_CONFIG.githubBranch, token:'',
       }
@@ -102,7 +102,14 @@ export default function AdminPanel({close}: {close: (gallery?: boolean) => void}
       }
       const stored = localData(TOKEN_KEY)
       try {
-        if (stored) {
+        if (SERVER) {
+          const access = await galleryAccess(key)
+          const catalog = await loadCatalog({...credentials,access})
+          credentials.access = access
+          setItems(catalog.items)
+          setSha(catalog.sha)
+          showGallery(catalog.items, false)
+        } else if (stored) {
           const token = await unlock(key, stored).catch(() => {
             throw new Error('Не удалось прочитать сохранённый токен. Введите его заново.')
           })
@@ -130,7 +137,7 @@ export default function AdminPanel({close}: {close: (gallery?: boolean) => void}
     e.preventDefault()
     if (!account || !keyRef.current || busy || !tokenInput.trim()) return
     if (dirty && !confirm('Загрузить список работ из GitHub и отменить несохранённые правки галереи?')) return
-    const credentials = {...account, token:tokenInput.trim()}
+    const credentials = {...account, access:undefined, token:tokenInput.trim()}
     setBusy(true)
     setStatus({message:'Проверяем доступ к галерее…'})
     try {
@@ -195,6 +202,10 @@ export default function AdminPanel({close}: {close: (gallery?: boolean) => void}
   async function commit(publish: boolean, existing = items) {
     if (!account || busy) return
     const drafts = publish ? pending : []
+    if (account.access && drafts.length > 15) {
+      setStatus({error:true,message:'Выберите до 15 снимков за один раз.'})
+      return
+    }
     if ([...drafts, ...existing].some(item => !item.title.trim())) {
       setStatus({error:true, message:'Добавьте подпись к каждой работе.'})
       return
@@ -213,12 +224,17 @@ export default function AdminPanel({close}: {close: (gallery?: boolean) => void}
       }
       const next = [...fresh,...existing]
       if (online) {
-        for (const [i,item] of fresh.entries()) {
-          setStatus({message:'2/3 Отправляем снимки на сайт… ' + (i+1) + ' из ' + fresh.length})
-          await uploadPhoto(account, item.src, jpeg[item.id])
+        if (account.access) {
+          setStatus({message:'Сохраняем изменения на сайте…'})
+          setSha(await publishGallery(account.access, next, sha, jpeg))
+        } else {
+          for (const [i,item] of fresh.entries()) {
+            setStatus({message:'2/3 Отправляем снимки на сайт… ' + (i+1) + ' из ' + fresh.length})
+            await uploadPhoto(account, item.src, jpeg[item.id])
+          }
+          setStatus({message:publish ? '3/3 Обновляем галерею…' : 'Обновляем галерею…'})
+          setSha(await saveCatalog(account, next, sha))
         }
-        setStatus({message:publish ? '3/3 Обновляем галерею…' : 'Обновляем галерею…'})
-        setSha(await saveCatalog(account, next, sha))
         setPreviews(prev => ({...prev,...jpeg}))
         setStatus({message:'Готово! Галерея обновлена. Другие посетители увидят изменения после публикации GitHub Pages.'})
       } else {
@@ -256,14 +272,14 @@ export default function AdminPanel({close}: {close: (gallery?: boolean) => void}
           <button className="btn solid">Войти</button>
         </fieldset></form>
       </div> : <fieldset disabled={busy}>
-        <p className="mode">{connectionError ? 'Галерея недоступна. Проверьте подключение и токен.' :
+        <p className="mode">{connectionError ? 'Галерея недоступна. Проверьте связь и откройте мастерскую повторно.' :
           online ? 'Публикация на сайте' : 'Локальный режим • Снимки видны только в этом браузере'}</p>
         <details className="access" ref={settings}>
           <summary>Расширенные настройки</summary>
           <form className="fields" onSubmit={connect}>
-            <p>Для публикации нужен токен с правом записи Contents в {ADMIN_CONFIG.githubRepo}. Сохраняйте его только на личном устройстве. «Выйти» удалит токен и сохранённый вход.</p>
+            <p>Резервный доступ для администратора с правом записи Contents в {ADMIN_CONFIG.githubRepo}. Сохраняйте его только на личном устройстве. «Выйти» удалит токен и сохранённый вход.</p>
             <label>GitHub Token<input type="password" autoComplete="off" required value={tokenInput}
-              placeholder={online ? 'Заменить токен' : 'Вставьте токен'} onChange={e => setTokenInput(e.target.value)}/></label>
+              placeholder={account.token ? 'Заменить токен' : 'Вставьте токен'} onChange={e => setTokenInput(e.target.value)}/></label>
             <button className="btn outline-btn" disabled={!tokenInput.trim()}>Сохранить токен</button>
           </form>
         </details>

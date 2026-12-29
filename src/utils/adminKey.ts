@@ -1,3 +1,15 @@
+// Отдельный ключ публикации. Не даёт доступа к GitHub API.
+export async function galleryAccess(key: CryptoKey) {
+  const encoder = new TextEncoder()
+  const salt = encoder.encode('sheydanosi.github.io/gallery/v1')
+  const signing = await crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt, iterations:600000, hash:'SHA-256'}, key,
+    {name:'HMAC', hash:'SHA-256', length:256}, false, ['sign'],
+  )
+  const proof = await crypto.subtle.sign('HMAC', signing, encoder.encode('publish'))
+  return btoa(String.fromCharCode(...new Uint8Array(proof)))
+}
+
 // Общие параметры Web Crypto для Vite и браузера. Сам пароль в сборку не попадает.
 export function passwordKey(password: string) {
   return crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey'])

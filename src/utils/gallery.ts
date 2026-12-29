@@ -5,6 +5,8 @@ export const AUTH_KEY = 'shey:account:' + location.pathname
 
 export const TOKEN_KEY = 'shey:token:' + location.pathname
 export const GALLERY_UPDATED = 'shey:gallery-updated'
+export const SERVER = location.origin === 'https://sheydanosi.github.io'
+  ? import.meta.env.VITE_GALLERY_SERVER || '' : ''
 
 export function validateGallery(value: unknown): PhotoItem[] {
   if (!Array.isArray(value) || !value.every(p => p && typeof p.id === 'string' &&
@@ -23,7 +25,7 @@ export function localData(key: string) {
 }
 
 export async function readGallery(useDemo = true) {
-  const demo = useDemo && !localData(TOKEN_KEY) && localData(DEMO_KEY)
+  const demo = useDemo && !SERVER && !localData(TOKEN_KEY) && localData(DEMO_KEY)
   if (demo) return { items: validateGallery(demo), demo: true }
   const result = await fetch(`./data/gallery.json?t=${Date.now()}`, { cache: 'no-store' })
   if (!result.ok) throw new Error('Не удалось открыть галерею. Проверьте подключение и повторите попытку.')

@@ -34,6 +34,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
+          VITE_GALLERY_SERVER: ${{ vars.VITE_GALLERY_SERVER }}
           ATELIER_MASTER_PASSWORD: ${{ secrets.ATELIER_MASTER_PASSWORD }}
           ATELIER_GITHUB_OWNER: ${{ github.repository_owner }}
           ATELIER_GITHUB_REPO: ${{ github.event.repository.name }}
